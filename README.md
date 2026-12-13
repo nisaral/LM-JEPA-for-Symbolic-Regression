@@ -31,6 +31,27 @@ Both metrics are teacher-forced: the model sees the true previous tokens.
 One limit of the data: after renaming variables, the 100 equations have only 89 distinct
 structures, so some test structures also appear in training.
 
+## Reality checks (`python real_formulas.py`)
+
+**Against counting**, same ten splits, token accuracy:
+
+| Model | Held-out Feynman equations |
+|---|---|
+| Trigram counts | 0.454 ± 0.051 |
+| Transformer + JEPA | 0.431 ± 0.070 |
+| Transformer | 0.427 ± 0.068 |
+| Bigram counts | 0.368 ± 0.049 |
+
+The Transformer does not beat a trigram count here.
+
+**Outside the table:** 15 textbook formulas (pendulum period, escape velocity, RC discharge, ...),
+with models trained on all 100 equations in renamed-variable form. Token accuracy: Transformer
+(no JEPA, 3 seeds) 0.497 ± 0.012, trigram 0.456, bigram 0.379. Given the first half of a formula,
+it completed none of the 15 exactly. The formulas were picked by hand, so read this as a smoke test.
+
+**What it cannot do:** the model only ever sees formula tokens. It takes no measurements, so it
+cannot yet recover an equation from data, which is what symbolic regression means.
+
 ## The notebook
 
 Model: pre-LN Transformer, d_model 128, 4 layers, 4 heads; JEPA predictor MLP; 50 epochs,
@@ -44,6 +65,7 @@ LR 3e-4. Its saved outputs are a single run on one split (token accuracy 0.449 w
 |---|---|
 | `LM_JEPA_Symbolic_Regression_GSoC2026.ipynb` | Full pipeline with outputs |
 | `ablation.py` | The with/without-JEPA comparison over several seeds, as a script |
+| `real_formulas.py` | Comparison with n-gram counts, and unseen textbook formulas |
 | `FeynmanEquations.csv` | AI-Feynman equation table (Udrescu & Tegmark, 2019) |
 | `feynman_vocab.json` | Token vocabulary |
 | `lm_jepa_symbolic_regression.pt` | Saved checkpoint (PyTorch pickle; load only if you trust it) |
