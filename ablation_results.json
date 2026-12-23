@@ -1,0 +1,184 @@
+{
+  "equations": 100,
+  "epochs": 50,
+  "lambda": 0.5,
+  "summary": {
+    "token_accuracy": {
+      "jepa": [
+        0.43058953414513157,
+        0.06955482459207235
+      ],
+      "baseline": [
+        0.42705853494124724,
+        0.06845200349685988
+      ],
+      "difference": [
+        0.0035309992038843495,
+        0.01385331781195085
+      ],
+      "seeds_where_jepa_higher": 5
+    },
+    "exact_match": {
+      "jepa": [
+        0.0,
+        0.0
+      ],
+      "baseline": [
+        0.0,
+        0.0
+      ],
+      "difference": [
+        0.0,
+        0.0
+      ],
+      "seeds_where_jepa_higher": 0
+    },
+    "perplexity": {
+      "jepa": [
+        14.779237718112382,
+        4.107451765831302
+      ],
+      "baseline": [
+        14.69373184811252,
+        3.838512244045038
+      ],
+      "difference": [
+        0.08550586999986276,
+        0.5776508626438477
+      ],
+      "seeds_where_jepa_higher": 5
+    }
+  },
+  "runs": [
+    {
+      "seed": 0,
+      "jepa": {
+        "token_accuracy": 0.5514705882352942,
+        "exact_match": 0.0,
+        "perplexity": 8.668132981510997
+      },
+      "baseline": {
+        "token_accuracy": 0.5514705882352942,
+        "exact_match": 0.0,
+        "perplexity": 8.677154440398793
+      }
+    },
+    {
+      "seed": 1,
+      "jepa": {
+        "token_accuracy": 0.3900709219858156,
+        "exact_match": 0.0,
+        "perplexity": 13.324769123374857
+      },
+      "baseline": {
+        "token_accuracy": 0.36879432624113473,
+        "exact_match": 0.0,
+        "perplexity": 12.93700710778781
+      }
+    },
+    {
+      "seed": 2,
+      "jepa": {
+        "token_accuracy": 0.30275229357798167,
+        "exact_match": 0.0,
+        "perplexity": 21.392690888186625
+      },
+      "baseline": {
+        "token_accuracy": 0.3211009174311927,
+        "exact_match": 0.0,
+        "perplexity": 20.04935212546781
+      }
+    },
+    {
+      "seed": 3,
+      "jepa": {
+        "token_accuracy": 0.5,
+        "exact_match": 0.0,
+        "perplexity": 11.205473227199187
+      },
+      "baseline": {
+        "token_accuracy": 0.4918032786885246,
+        "exact_match": 0.0,
+        "perplexity": 11.080720212090421
+      }
+    },
+    {
+      "seed": 4,
+      "jepa": {
+        "token_accuracy": 0.4217687074829932,
+        "exact_match": 0.0,
+        "perplexity": 17.09153362021526
+      },
+      "baseline": {
+        "token_accuracy": 0.4217687074829932,
+        "exact_match": 0.0,
+        "perplexity": 16.756402469307123
+      }
+    },
+    {
+      "seed": 5,
+      "jepa": {
+        "token_accuracy": 0.3611111111111111,
+        "exact_match": 0.0,
+        "perplexity": 16.667402510397924
+      },
+      "baseline": {
+        "token_accuracy": 0.3541666666666667,
+        "exact_match": 0.0,
+        "perplexity": 16.7602940878331
+      }
+    },
+    {
+      "seed": 6,
+      "jepa": {
+        "token_accuracy": 0.4444444444444444,
+        "exact_match": 0.0,
+        "perplexity": 12.203927915203577
+      },
+      "baseline": {
+        "token_accuracy": 0.42857142857142855,
+        "exact_match": 0.0,
+        "perplexity": 12.290648068620378
+      }
+    },
+    {
+      "seed": 7,
+      "jepa": {
+        "token_accuracy": 0.43478260869565216,
+        "exact_match": 0.0,
+        "perplexity": 17.673325769672164
+      },
+      "baseline": {
+        "token_accuracy": 0.4434782608695652,
+        "exact_match": 0.0,
+        "perplexity": 17.526607916861437
+      }
+    },
+    {
+      "seed": 8,
+      "jepa": {
+        "token_accuracy": 0.43795620437956206,
+        "exact_match": 0.0,
+        "perplexity": 18.77943045285264
+      },
+      "baseline": {
+        "token_accuracy": 0.41605839416058393,
+        "exact_match": 0.0,
+        "perplexity": 19.183070198848217
+      }
+    },
+    {
+      "seed": 9,
+      "jepa": {
+        "token_accuracy": 0.46153846153846156,
+        "exact_match": 0.0,
+        "perplexity": 10.785690692510599
+      },
+      "baseline": {
+        "token_accuracy": 0.47337278106508873,
+        "exact_match": 0.0,
+        "perplexity": 11.676061853910115
+      }
+    }
+  ]
+}

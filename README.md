@@ -13,29 +13,59 @@ written for the ML4SCI SYMBA GSoC 2026 evaluation tasks:
   (next-token loss + an embedding-space loss between two "views" of each equation: original
   variable names vs. standardized names `s_1, s_2, ...`), and compare with a plain Transformer LM.
 
-## Setup used in the committed run
+## Does JEPA help? Not measurably here
 
-Pre-LN Transformer, d_model 128, 4 layers, 4 heads; JEPA predictor MLP; λ_JEPA = 0.5;
-50 epochs, LR 3e-4. 100 equations split 80 / 10 / 10 (train / val / test). One run, one seed.
+Ten seeds, each with its own 80 / 10 / 10 split shared by both models (`python ablation.py`,
+full output in [`ablation_results.json`](ablation_results.json)). Mean ± standard deviation:
 
-## Results (from the notebook's saved outputs, 10 test equations)
+| Metric (held-out equations) | LM-JEPA (λ = 0.5) | Baseline (no JEPA) | Difference per seed |
+|---|---|---|---|
+| Token accuracy | 0.431 ± 0.070 | 0.427 ± 0.069 | +0.004 ± 0.014 |
+| Exact equation match | 0.000 | 0.000 | 0.000 |
+| Perplexity (lower is better) | 14.8 ± 4.1 | 14.7 ± 3.8 | +0.1 ± 0.6 |
 
-| Metric | LM-JEPA | Baseline (no JEPA) |
-|---|---|---|
-| Token accuracy | 0.4486 | 0.4216 |
-| Sequence (exact) accuracy | 0.0000 | 0.0000 |
-| Perplexity | 15.47 | 15.43 |
-| BLEU-4 | 0.0000 | 0.0000 |
+JEPA had the higher token accuracy on 5 of the 10 seeds. At this size (100 equations) there
+is no evidence that the JEPA term helps, and neither model reproduces a held-out equation.
+Both metrics are teacher-forced: the model sees the true previous tokens.
 
-Honest reading: with 10 test equations and a single seed, the token-accuracy gap is not
-evidence that JEPA helps, and neither model recovers any equation exactly. This is a
-working pipeline, not a result.
+One limit of the data: after renaming variables, the 100 equations have only 89 distinct
+structures, so some test structures also appear in training.
+
+## Reality checks (`python real_formulas.py`)
+
+**Against counting**, same ten splits, token accuracy:
+
+| Model | Held-out Feynman equations |
+|---|---|
+| Trigram counts | 0.454 ± 0.051 |
+| Transformer + JEPA | 0.431 ± 0.070 |
+| Transformer | 0.427 ± 0.068 |
+| Bigram counts | 0.368 ± 0.049 |
+
+The Transformer does not beat a trigram count here.
+
+**Outside the table:** 15 textbook formulas (pendulum period, escape velocity, RC discharge, ...),
+with models trained on all 100 equations in renamed-variable form. Token accuracy: Transformer
+(no JEPA, 3 seeds) 0.497 ± 0.012, trigram 0.456, bigram 0.379. Given the first half of a formula,
+it completed none of the 15 exactly. The formulas were picked by hand, so read this as a smoke test.
+
+**What it cannot do:** the model only ever sees formula tokens. It takes no measurements, so it
+cannot yet recover an equation from data, which is what symbolic regression means.
+
+## The notebook
+
+Model: pre-LN Transformer, d_model 128, 4 layers, 4 heads; JEPA predictor MLP; 50 epochs,
+LR 3e-4. Its saved outputs are a single run on one split (token accuracy 0.449 with JEPA,
+0.422 without), a gap the ten-seed run above does not reproduce. The notebook also renames
+`pi` as a variable in the second view; `ablation.py` fixes that.
 
 ## Files
 
 | File | What |
 |---|---|
 | `LM_JEPA_Symbolic_Regression_GSoC2026.ipynb` | Full pipeline with outputs |
+| `ablation.py` | The with/without-JEPA comparison over several seeds, as a script |
+| `real_formulas.py` | Comparison with n-gram counts, and unseen textbook formulas |
 | `FeynmanEquations.csv` | AI-Feynman equation table (Udrescu & Tegmark, 2019) |
 | `feynman_vocab.json` | Token vocabulary |
 | `lm_jepa_symbolic_regression.pt` | Saved checkpoint (PyTorch pickle; load only if you trust it) |
@@ -43,23 +73,31 @@ working pipeline, not a result.
 
 ## Run
 
-Open the notebook in Jupyter or Colab and run all cells (it installs its own dependencies:
+```bash
+pip install -r requirements.txt
+python ablation.py                       # 10 seeds; took about 10 minutes on a desktop CPU
+python ablation.py --seeds 2 --epochs 5  # quick check
+```
+
+Or open the notebook in Jupyter or Colab and run all cells (it installs its own dependencies:
 torch, pandas, numpy, matplotlib, seaborn, scikit-learn, sympy, tqdm). A GPU is optional;
 the model is small.
 
 ## Next steps
 
-- TODO(Keyush): ablation λ_JEPA = 0 vs > 0 over ≥ 3 seeds, with symbolic-equivalence accuracy (SymPy `simplify(a - b) == 0`).
+- Symbolic-equivalence accuracy on free-running generation (SymPy `simplify(a - b) == 0`), and a sweep over λ.
 - Larger synthetic pre-training set; EMA target encoder; conditioning on numeric data points.
 - Compare against a standard symbolic-regression baseline (e.g. PySR).
 
 ## Contributing / Help wanted
 
-Contributions are welcome, including small ones. The multi-seed ablation and the PySR baseline under Next steps are well-scoped starter tasks. Look for [good first issue](https://github.com/nisaral/LM-JEPA-for-Symbolic-Regression/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and [help wanted](https://github.com/nisaral/LM-JEPA-for-Symbolic-Regression/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) issues, read [CONTRIBUTING.md](CONTRIBUTING.md), and open an issue if you want to discuss an idea first.
+Contributions are welcome, including small ones. The equivalence metric and the PySR baseline under Next steps are well-scoped starter tasks. Look for [good first issue](https://github.com/nisaral/LM-JEPA-for-Symbolic-Regression/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and [help wanted](https://github.com/nisaral/LM-JEPA-for-Symbolic-Regression/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) issues, read [CONTRIBUTING.md](CONTRIBUTING.md), and open an issue if you want to discuss an idea first.
 
 ## References
 
 - Udrescu & Tegmark (2019), *AI Feynman: a Physics-Inspired Method for Symbolic Regression*, arXiv:1905.11481
 - Huang, LeCun & Balestriero (2025), *LLM-JEPA: Large Language Models Meet Joint Embedding Predictive Architectures*, arXiv:2509.14252
 
-TODO(Keyush): add a license.
+## License
+
+[MIT](LICENSE)
